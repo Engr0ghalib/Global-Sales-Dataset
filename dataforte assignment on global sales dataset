@@ -1,0 +1,171 @@
+# Assignment on Globa sales Dataset
+
+#Q1: Which region raked in the most Revenue? 
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt 
+import statistics 
+
+global_sal = pd.read_csv('global_sales_data.csv')
+
+most_rev = pd.pivot_table(global_sal, values = 'Total Revenue', index = 'Region', aggfunc = 'sum' )
+most_rev
+
+most_rev.plot(kind = 'bar', title = 'Total Revenues in the regions')
+
+plt.show()
+# the country with the most revenue is Europe.
+
+
+
+#Q2 who are the top five countries based on profit ?
+
+top_five = pd.pivot_table(global_sal, values = 'Total Profit', index = 'Country', aggfunc = 'sum' ).head()
+
+top_five 
+
+buttom_five = pd.pivot_table(global_sal, values = 'Total Profit', index = 'Country', aggfunc = 'sum' ).tail()
+
+buttom_five
+
+top_five.plot(kind = 'bar', title = 'Top five countries based on profit' )
+
+buttom_five.plot(kind = 'bar', title = 'Buttom five countries based on profit' )
+
+plt.show()
+
+
+
+#Q3 
+# Display a line chart of the Revenue by Region across the years, what was the difference 
+# between the highest and the lowest Regions? 
+
+global_sal['Order Date'] = pd.to_datetime(global_sal['Order Date'])
+
+global_sal['Year'] = global_sal['Order Date'].dt.year
+
+revn = pd.pivot_table(global_sal, values = 'Total Revenue', index = 'Year', columns = 'Region', aggfunc = 'sum' )
+
+revn.plot(title ='Revenue by region acroos the years')
+
+plt.ylable('Revenue')
+
+plt.show()
+
+# the difference between the highest and the lowest
+diff = revn.max(axis=1) - revn.min(axis=1)
+
+diff
+
+
+
+#Q4  Compare the total cost of Baby Food items purchased by Africans and Europeans.
+
+total_baby_food = pd.pivot_table(global_sal[global_sal['Item Type']=='Baby Food'], values='Total Cost', index='Region', aggfunc='sum')
+print(total_baby_food.loc[['Sub-Saharan Africa','Europe']])
+
+total_baby_food.loc[['Sub-Saharan Africa','Europe']].plot(kind='bar', title='Baby Food Cost (SSA vs Europe)')
+plt.show()
+
+
+
+#Q5 How many units of Office Supplies were sold to the Czech Republic?
+
+czech_supp = pd.pivot_table(global_sal[(global_sal['Country']=='Czech Republic') & (global_sal['Item Type']=='Office Supplies')],
+                        values='Units Sold', index = 'Country',aggfunc='sum')
+czech_supp
+
+
+
+#Q6 Which country generated the most Revenue between 2011 and 2015? 
+
+most_rev_over_time = pd.pivot_table(global_sal[global_sal['Year'].between(2011,2015)], values='Total Revenue', index='Country', aggfunc='sum')
+most_rev_over_time
+
+most_rev_over_time.head(10).plot(kind='bar', title='Top 10 Countries by Revenue (2011–2015)')
+plt.show()
+
+
+
+
+#Q7  Which Region was the most profitable in 2015? 
+
+pro_2015 = pd.pivot_table(global_sal[global_sal['Year']==2015], values='Total Profit', index='Region', aggfunc='sum')
+pro_2015
+
+pro_2015.plot(kind='bar', title='Profit by Region (2015)')
+plt.show()
+
+
+
+#Q8 Which Country ordered the most item and what item did they order the most? 
+
+country_most_items = pd.pivot_table(global_sal, values='Units Sold', index='Country', aggfunc='sum')
+top_country = country_most_items.index[0]
+
+# the country's most item 
+
+most_item = pd.pivot_table(global_sal[global_sal['Country']==top_country], values='Units Sold', index='Item Type', aggfunc='sum')
+
+most_item.plot(kind='bar', title=f"Units by Item in {top_country}")
+
+plt.show()
+
+
+
+
+#Q9 Which Region, and in turn Country was the least profitable through the Online Sales Channel? 
+# Give hypothetical reasons why you think they performed poorly through the Online Channel. 
+
+
+# the region that had the least profit.
+least_profit_region = pd.pivot_table(global_sal[global_sal['Sales Channel']=='Online'], values='Total Profit', index='Region', aggfunc='sum')
+least_region = least_profit_region.index[0]
+
+# the country that had the least profit.
+least_profit_country = pd.pivot_table(global_sal[(global_sal['Sales Channel']=='Online') & (global_sal['Region']==least_region)], 
+                         values='Total Profit', index='Country', aggfunc='sum')
+least_country = least_profit_country.index[0]
+
+least_profit_region.plot(kind='bar', title='Online Profit by Region')
+plt.show()
+
+least_profit_country.plot(kind='bar', title=f'Online Profit by Country in {least_region}')
+plt.show()
+
+# Canada preformed poorly through their online channel because,
+# they didn't do enough to promote their products online and they have a poor media specalist. 
+
+
+
+#10  From which Asian Country did we get the most Profit in the Beverages item type? 
+
+asian_pro = pd.pivot_table(global_sal[(global_sal['Region']=='Asia') & (global_sal['Item Type']=='Beverages')],
+                         values='Total Profit', index='Country', aggfunc='sum')
+
+asian_pro .plot(kind='bar', title='Asian Beverage Profits by Country')
+
+plt.show()
+
+
+
+#Q11 Compare the units of Fruits sold to the units of Snacks sold.
+
+fri_and_sna_sold = pd.pivot_table(global_sal[global_sal['Item Type'].isin(['Fruits','Snacks'])],
+                         values='Units Sold', index='Item Type', aggfunc='sum')
+
+print(fri_and_sna_sold)
+
+fri_and_sna_sold.plot(kind='bar', title='Fruits vs Snacks - Units Sold')
+plt.show()
+
+
+
+
+#Q12 Looking at the data, what can you advise the Management to do to increase patronage from 
+# the bottom five Countries? 
+
+print('''I would advise that all these countries explore both online and offline promotion for their product,
+with the help of good public relation and media specialist managment this an be achieved and
+to boost the odds and bring in new buyers they can reduce the price of the products for a while.''')
